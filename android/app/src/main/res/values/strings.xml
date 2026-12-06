@@ -5,5 +5,5 @@
     <string name="asset_statements">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://cinimixi1-cpu.github.io\" } }]</string>
     <string name="widget_label">عدّادي - سبسكرايب</string>
     <string name="widget_desc">عدد السبسكرايبرز تبع شانلك عالشاشة</string>
-    <string name="yt_api_key">PASTE_API_KEY_HERE</string>
+    <string name="yt_api_key">AIzaSyDOamseTQFIR8PGNP-Dii3p0oYbNzj_4kU</string>
 </resources>
