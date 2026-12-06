@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عدّادي - سبسكرايب لايف</title>
+<meta name="theme-color" content="#0d0d12">
+<meta name="description" content="عدّاد سبسكرايبرز لايف لشانلك على يوتيوب">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عدّادي">
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#0d0d12; --card:#17171f; --line:#262632; --text:#f4f4f7; --muted:#9a9aab;
+    --brand:#ff2d55; --brand2:#b4005a; --up:#22c55e; --down:#ef4444;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}
+  body{display:flex;flex-direction:column;min-height:100dvh;
+    padding:env(safe-area-inset-top) 16px calc(16px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .logo img{width:34px;height:34px;border-radius:9px}
+  .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);
+    width:40px;height:40px;border-radius:12px;font-size:18px;display:grid;place-items:center;cursor:pointer}
+  .icon-btn.on{border-color:var(--brand);color:var(--brand)}
+  main{flex:1;display:flex;flex-direction:column;gap:14px}
+  .hidden{display:none!important}
+
+  /* شاشة الدخول */
+  .welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:20px 6px}
+  .welcome img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 40px #ff2d5540}
+  .welcome h1{margin:0;font-size:28px}
+  .welcome p{margin:0;color:var(--muted);line-height:1.7;font-size:15px;max-width:340px}
+  .g-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:340px;
+    background:#fff;color:#1f1f1f;border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer}
+  .g-btn svg{width:22px;height:22px}
+  .note{font-size:12.5px;color:var(--muted);max-width:340px;line-height:1.6}
+
+  /* بطاقة الشانل */
+  .channel{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:12px}
+  .channel img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#222}
+  .channel .t{flex:1;min-width:0}
+  .channel .name{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .channel .handle{color:var(--muted);font-size:13px;direction:ltr;text-align:right}
+  .switch{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:12px;
+    padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+
+  /* العدّاد */
+  .counter{position:relative;background:radial-gradient(120% 90% at 50% 0%,#ff2d5522,transparent 60%),var(--card);
+    border:1px solid var(--line);border-radius:24px;padding:26px 14px 20px;text-align:center;overflow:hidden}
+  .counter .label{color:var(--muted);font-size:14px;letter-spacing:.3px}
+  .num{direction:ltr;font-variant-numeric:tabular-nums;font-weight:900;line-height:1.05;
+    font-size:clamp(46px,15vw,84px);margin:10px 0 6px;transition:color .4s, transform .25s}
+  .num.up{color:var(--up);transform:scale(1.05)}
+  .num.down{color:var(--down);transform:scale(.97)}
+  .delta-pop{position:absolute;left:50%;top:44%;transform:translateX(-50%);font-weight:900;font-size:30px;
+    pointer-events:none;opacity:0;direction:ltr}
+  .delta-pop.go{animation:pop 1.6s ease-out forwards}
+  .delta-pop.up{color:var(--up)} .delta-pop.down{color:var(--down)}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}
+    15%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+  .status{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:12.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 #22c55e88;animation:live 1.8s infinite}
+  .dot.off{background:#777;animation:none}
+  @keyframes live{0%{box-shadow:0 0 0 0 #22c55e88}70%{box-shadow:0 0 0 9px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+  .bar{height:3px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .stat .k{color:var(--muted);font-size:12.5px}
+  .stat .v{font-weight:800;font-size:20px;direction:ltr;text-align:right;margin-top:4px;font-variant-numeric:tabular-nums}
+  .v.up{color:var(--up)} .v.down{color:var(--down)}
+
+  .log{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+  .log h3{margin:2px 0 8px;font-size:14px;color:var(--muted);font-weight:600}
+  .log ul{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto}
+  .log li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+  .log li:first-child{border-top:0}
+  .log .empty{color:var(--muted);font-size:13px;padding:6px 0}
+
+  .soon{display:flex;gap:10px}
+  .soon div{flex:1;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px;
+    color:var(--muted);font-size:13px;text-align:center}
+
+  .alert{background:#2a1a0f;border:1px solid #5c3a15;color:#ffd29a;border-radius:14px;padding:12px;font-size:14px;line-height:1.6}
+  .alert button{margin-top:8px}
+  .primary{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border:0;border-radius:12px;
+    padding:11px 16px;font-weight:800;font-size:15px;cursor:pointer;width:100%}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding-top:14px}
+  footer a{color:var(--muted)}
+  .install{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+  .install span{flex:1}
+  .install button{width:auto;padding:8px 14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="icons/icon-192.png" alt="">عدّادي</div>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn hidden" id="wakeBtn" title="خلّي الشاشة ضاوية">🔆</button>
+    <button class="icon-btn hidden" id="logoutBtn" title="طلوع">⎋</button>
+  </div>
+</header>
+
+<main>
+  <div class="alert hidden" id="configAlert">
+    الأبليكيشن بعد ما فيه <b>Client ID</b>. حطّو بملف <code>config.js</code>.
+  </div>
+
+  <!-- شاشة الدخول -->
+  <section class="welcome" id="welcome">
+    <img src="icons/icon-512.png" alt="">
+    <h1>سبسكرايب لايف</h1>
+    <p>فوت بحساب Google تبعك، اختار الشانل، وشوف السبسكرايبرز عم يزيدو وينقصو لايف.</p>
+    <button class="g-btn" id="signinBtn">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      فوت بحساب Google
+    </button>
+    <div class="note">إذا عندك أكتر من شانل، Google بيسألك أيّا وحدة بدّك. الأبليكيشن بيقرا الأرقام بس، وما بيغيّر شي بشانلك.</div>
+  </section>
+
+  <!-- شاشة العدّاد -->
+  <section id="dash" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+    <div class="install hidden" id="installBox">
+      <span>حطّ عدّادي أيقونة عالشاشة</span>
+      <button class="primary" id="installBtn">زيد</button>
+    </div>
+
+    <div class="channel">
+      <img id="chAvatar" alt="">
+      <div class="t">
+        <div class="name" id="chName">...</div>
+        <div class="handle" id="chHandle"></div>
+      </div>
+      <button class="switch" id="switchBtn">غيّر الشانل</button>
+    </div>
+
+    <div class="alert hidden" id="errBox"></div>
+
+    <div class="counter" id="counterCard">
+      <div class="label">سبسكرايبرز</div>
+      <div class="num" id="subNum">—</div>
+      <div class="delta-pop" id="deltaPop"></div>
+      <div class="status"><span class="dot" id="liveDot"></span><span id="statusTxt">عم يحمّل...</span></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><div class="k">من وقت ما فتحت</div><div class="v" id="sessDelta">0</div></div>
+      <div class="stat"><div class="k">اليوم</div><div class="v" id="dayDelta">0</div></div>
+      <div class="stat"><div class="k">مشاهدات</div><div class="v" id="views">—</div></div>
+      <div class="stat"><div class="k">فيديوهات</div><div class="v" id="videos">—</div></div>
+    </div>
+
+    <div class="log">
+      <h3>آخر التغييرات</h3>
+      <ul id="logList"><li class="empty">بعد ما في تغيير.</li></ul>
+    </div>
+
+    <div class="soon">
+      <div>إنستغرام · قريباً</div>
+      <div>فيسبوك · قريباً</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="privacy.html">سياسة الخصوصية</a>
+</footer>
+
+<script>
+(() => {
+  const CFG = window.ADDADI_CONFIG || {};
+  const CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
+  const REFRESH = Math.max(20, Number(CFG.REFRESH_SECONDS) || 60);
+  const SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
+  const API = "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true";
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+  const signed = (n) => (n > 0 ? "+" : "") + fmt(n);
+  const $ = (id) => document.getElementById(id);
+
+  // ===== تخزين بسيط =====
+  const store = {
+    get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} }
+  };
+
+  let tokenClient = null;
+  let token = store.get("addadi_token"); // {value, exp}
+  let timer = null, barTimer = null, nextAt = 0;
+  let lastCount = null, sessionStart = null, channelId = null;
+  let wakeLock = null;
+
+  if (!CLIENT_ID || CLIENT_ID.includes("PASTE")) $("configAlert").classList.remove("hidden");
+
+  // ===== Google sign-in =====
+  function initGis() {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) return false;
+    if (tokenClient) return true;
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPE,
+      callback: (resp) => {
+        if (resp.error) { showErr("ما زبط الدخول: " + resp.error); return; }
+        token = { value: resp.access_token, exp: Date.now() + (Number(resp.expires_in) - 60) * 1000 };
+        store.set("addadi_token", token);
+        startDash();
+      },
+      error_callback: (e) => {
+        if (e && e.type === "popup_closed") return;
+        showErr("ما زبط الدخول. جرّب مرّة تانية.");
+      }
+    });
+    return true;
+  }
+
+  function signIn(selectAccount) {
+    if (!CLIENT_ID || CLIENT_ID.includes("PASTE")) { $("configAlert").classList.remove("hidden"); return; }
+    if (!initGis()) { setTimeout(() => signIn(selectAccount), 400); return; }
+    tokenClient.requestAccessToken({ prompt: selectAccount ? "select_account" : "" });
+  }
+
+  $("signinBtn").onclick = () => signIn(true);
+  $("switchBtn").onclick = () => {
+    const old = token && token.value;
+    stopTimers(); clearToken();
+    if (old && window.google) google.accounts.oauth2.revoke(old, () => {});
+    signIn(true);
+  };
+  $("logoutBtn").onclick = () => {
+    const old = token && token.value;
+    stopTimers(); clearToken();
+    if (old && window.google) google.accounts.oauth2.revoke(old, () => {});
+    showWelcome();
+  };
+
+  function clearToken() { token = null; store.del("addadi_token"); }
+  const tokenValid = () => token && token.value && Date.now() < token.exp;
+
+  // ===== الشاشات =====
+  function showWelcome() {
+    $("welcome").classList.remove("hidden");
+    $("dash").classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+    $("wakeBtn").classList.add("hidden");
+  }
+  function startDash() {
+    $("welcome").classList.add("hidden");
+    $("dash").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    if ("wakeLock" in navigator) $("wakeBtn").classList.remove("hidden");
+    hideErr();
+    lastCount = null; sessionStart = null; channelId = null;
+    $("subNum").textContent = "—";
+    $("sessDelta").textContent = "0";
+    renderLog();
+    tick();
+  }
+
+  // ===== جلب الأرقام =====
+  async function tick() {
+    stopTimers();
+    if (!tokenValid()) { needReauth(); return; }
+    setStatus("عم يحدّث...", true);
+    try {
+      const r = await fetch(API, { headers: { Authorization: "Bearer " + token.value } });
+      if (r.status === 401) { clearToken(); needReauth(); return; }
+      const data = await r.json();
+      if (!r.ok) {
+        const reason = data && data.error && data.error.errors && data.error.errors[0] && data.error.errors[0].reason;
+        if (reason === "quotaExceeded" || reason === "dailyLimitExceeded")
+          showErr("خلص الحدّ اليومي المجاني تبع يوتيوب. بيرجع بكرا.");
+        else showErr("صار خطأ من يوتيوب (" + r.status + "). رح جرّب كمان شوي.");
+        schedule(); return;
+      }
+      if (!data.items || !data.items.length) {
+        showErr("هيدا الحساب ما عندو شانل يوتيوب. كبّس «غيّر الشانل» واختار الشانل الصح.");
+        setStatus("ما في شانل", false); return;
+      }
+      hideErr();
+      render(data.items[0]);
+      schedule();
+    } catch (e) {
+      setStatus("ما في نت", false);
+      schedule();
+    }
+  }
+
+  function render(ch) {
+    const sn = ch.snippet, st = ch.statistics;
+    channelId = ch.id;
+    $("chName").textContent = sn.title;
+    $("chHandle").textContent = sn.customUrl || "";
+    const av = (sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default) || {}).url;
+    if (av) $("chAvatar").src = av;
+    $("views").textContent = fmt(st.viewCount || 0);
+    $("videos").textContent = fmt(st.videoCount || 0);
+
+    if (st.hiddenSubscriberCount) {
+      $("subNum").textContent = "مخفي";
+      showErr("عدد السبسكرايبرز مخفي بإعدادات الشانل. شيل الإخفاء من YouTube Studio لحتى يبيّن.");
+      return;
+    }
+    const n = Number(st.subscriberCount);
+
+    // أساس اليوم
+    const today = new Date().toISOString().slice(0, 10);
+    const dayKey = "addadi_day_" + ch.id;
+    let day = store.get(dayKey);
+    if (!day || day.date !== today) { day = { date: today, start: n }; store.set(dayKey, day); }
+    if (sessionStart === null) sessionStart = n;
+
+    if (lastCount === null) {
+      $("subNum").textContent = fmt(n);
+    } else if (n !== lastCount) {
+      animateTo(lastCount, n);
+      addLog(ch.id, n - lastCount, n);
+    }
+    lastCount = n;
+    setDelta("sessDelta", n - sessionStart);
+    setDelta("dayDelta", n - day.start);
+    setStatus("لايف · آخر تحديث " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), true);
+    renderLog();
+  }
+
+  function setDelta(id, d) {
+    const el = $(id);
+    el.textContent = d === 0 ? "0" : signed(d);
+    el.classList.toggle("up", d > 0);
+    el.classList.toggle("down", d < 0);
+  }
+
+  function animateTo(from, to) {
+    const el = $("subNum"), pop = $("deltaPop");
+    const up = to > from;
+    el.classList.remove("up", "down"); void el.offsetWidth;
+    el.classList.add(up ? "up" : "down");
+    pop.className = "delta-pop " + (up ? "up" : "down");
+    pop.textContent = signed(to - from);
+    void pop.offsetWidth; pop.classList.add("go");
+    if (navigator.vibrate) navigator.vibrate(up ? [40, 40, 40] : 120);
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (p < 1) requestAnimationFrame(step);
+      else setTimeout(() => el.classList.remove("up", "down"), 1800);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ===== سجلّ التغييرات =====
+  function addLog(id, d, n) {
+    const k = "addadi_log_" + id;
+    const log = store.get(k, []);
+    log.unshift({ t: Date.now(), d, n });
+    store.set(k, log.slice(0, 50));
+  }
+  function renderLog() {
+    const ul = $("logList");
+    const log = channelId ? store.get("addadi_log_" + channelId, []) : [];
+    if (!log.length) { ul.innerHTML = '<li class="empty">بعد ما في تغيير.</li>'; return; }
+    ul.innerHTML = log.map((x) => {
+      const time = new Date(x.t).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const cls = x.d > 0 ? "up" : "down";
+      return `<li><span style="color:var(--muted);direction:ltr">${time}</span><span class="v ${cls}" style="font-size:15px;margin:0">${signed(x.d)} → ${fmt(x.n)}</span></li>`;
+    }).join("");
+  }
+
+  // ===== المؤقّت =====
+  function schedule() {
+    nextAt = Date.now() + REFRESH * 1000;
+    timer = setTimeout(tick, REFRESH * 1000);
+    barTimer = setInterval(() => {
+      const left = Math.max(0, nextAt - Date.now());
+      $("bar").style.width = (100 - (left / (REFRESH * 1000)) * 100) + "%";
+    }, 250);
+  }
+  function stopTimers() { clearTimeout(timer); clearInterval(barTimer); }
+
+  function setStatus(txt, live) {
+    $("statusTxt").textContent = txt;
+    $("liveDot").classList.toggle("off", !live);
+  }
+  function showErr(msg) { const b = $("errBox"); b.innerHTML = msg; b.classList.remove("hidden"); }
+  function hideErr() { $("errBox").classList.add("hidden"); }
+
+  function needReauth() {
+    setStatus("وقف العدّ", false);
+    const b = $("errBox");
+    b.innerHTML = 'Google بيطلب تأكيد كل ساعة للأمان.<button class="primary" id="reauthBtn">كبّس لتكمّل العدّ</button>';
+    b.classList.remove("hidden");
+    $("reauthBtn").onclick = () => signIn(false);
+  }
+
+  // لمّا ترجع عالأبليكيشن، حدّث على طول
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !$("dash").classList.contains("hidden")) {
+      if (Date.now() > nextAt - 1000) tick();
+      if (wakeLock === "wanted") requestWake();
+    }
+  });
+  $("subNum").onclick = () => tick();
+
+  // ===== خلّي الشاشة ضاوية =====
+  async function requestWake() {
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      $("wakeBtn").classList.add("on");
+      wakeLock.addEventListener("release", () => { if (wakeLock !== "off") wakeLock = "wanted"; $("wakeBtn").classList.remove("on"); });
+    } catch { $("wakeBtn").classList.remove("on"); }
+  }
+  $("wakeBtn").onclick = async () => {
+    if (wakeLock && typeof wakeLock === "object") { const w = wakeLock; wakeLock = "off"; await w.release(); $("wakeBtn").classList.remove("on"); }
+    else requestWake();
+  };
+
+  // ===== تنزيل كأيقونة =====
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); deferredPrompt = e; $("installBox").classList.remove("hidden");
+  });
+  $("installBtn").onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt(); await deferredPrompt.userChoice;
+    deferredPrompt = null; $("installBox").classList.add("hidden");
+  };
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  // ===== البداية =====
+  if (tokenValid()) startDash(); else showWelcome();
+})();
+</script>
+</body>
+</html>
