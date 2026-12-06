@@ -3,4 +3,7 @@
     <string name="app_name">عدّادي</string>
     <string name="launch_url">https://cinimixi1-cpu.github.io/addadi/</string>
     <string name="asset_statements">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://cinimixi1-cpu.github.io\" } }]</string>
+    <string name="widget_label">عدّادي - سبسكرايب</string>
+    <string name="widget_desc">عدد السبسكرايبرز تبع شانلك عالشاشة</string>
+    <string name="yt_api_key">PASTE_API_KEY_HERE</string>
 </resources>
