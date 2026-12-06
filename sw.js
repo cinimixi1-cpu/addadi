@@ -1,5 +1,5 @@
 // Service worker بسيط: بيخزّن ملفات الأبليكيشن، وما بيخزّن أرقام يوتيوب أبداً
-const CACHE = "addadi-v1";
+const CACHE = "addadi-v2";
 const SHELL = [
   "./",
   "./index.html",
